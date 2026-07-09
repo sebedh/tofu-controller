@@ -74,7 +74,7 @@ func TestFromURL(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.url, func(t *testing.T) {
-			p, repo, err := provider.FromURL(testCase.url, provider.WithToken("api-token", "token"))
+			p, repo, err := provider.FromURL(testCase.url, "", provider.WithToken("api-token", "token"))
 
 			if testCase.shouldError {
 				assert.Error(t, err)
@@ -325,11 +325,22 @@ func TestFromURLSelfHosted(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.url, func(t *testing.T) {
-			p, repo, err := provider.FromURL(testCase.url, provider.WithToken("api-token", "token"))
+			p, repo, err := provider.FromURL(testCase.url, "", provider.WithToken("api-token", "token"))
 			require.NoError(t, err)
 			assert.NotNil(t, p)
 			assert.Equal(t, testCase.repoOrg, repo.Org)
 			assert.Equal(t, testCase.repoName, repo.Name)
 		})
 	}
+}
+
+func TestFromURLProviderOverride(t *testing.T) {
+	// A "git.*" host is auto-detected as GitLab; the override must win.
+	// The .invalid TLD never resolves, so expect a network error and
+	// assert org/repo were still extracted.
+	_, repo, err := provider.FromURL("https://git.test.invalid/infra/terraform", provider.ProviderGitea, provider.WithToken("api-token", "token"))
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "git.test.invalid")
+	assert.Equal(t, "infra", repo.Org)
+	assert.Equal(t, "terraform", repo.Name)
 }

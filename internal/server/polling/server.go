@@ -159,7 +159,8 @@ func (s *Server) poll(ctx context.Context, resource types.NamespacedName, secret
 	}
 
 	opts := append([]provider.ProviderOption{provider.WithLogger(s.log)}, secretOpts...)
-	gitProvider, repo, err := s.gitProviderParserFn(source.Spec.URL, opts...)
+	providerType := provider.ProviderType(source.Annotations[bpconfig.AnnotationGitProviderKey])
+	gitProvider, repo, err := s.gitProviderParserFn(source.Spec.URL, providerType, opts...)
 
 	if err != nil {
 		s.log.Error(err, "failed to get git provider")

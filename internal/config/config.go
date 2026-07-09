@@ -14,12 +14,13 @@ import (
 )
 
 const (
-	LabelKey                = "infra.weave.works/branch-planner"
-	LabelValue              = "true"
-	LabelPRIDKey            = "infra.weave.works/pr-id"
-	LabelPrimaryResourceKey = "infra.weave.works/primary-resource"
-	AnnotationCommentIDKey  = "infra.weave.works/comment-id"
-	AnnotationErrorRevision = "infra.weave.works/error-revision"
+	LabelKey                 = "infra.weave.works/branch-planner"
+	LabelValue               = "true"
+	LabelPRIDKey             = "infra.weave.works/pr-id"
+	LabelPrimaryResourceKey  = "infra.weave.works/primary-resource"
+	AnnotationCommentIDKey   = "infra.weave.works/comment-id"
+	AnnotationErrorRevision  = "infra.weave.works/error-revision"
+	AnnotationGitProviderKey = "infra.weave.works/git-provider"
 
 	// DefaultNamespace will be used if RUNTIME_NAMESPACE is not defined.
 	DefaultNamespace       = "flux-system"

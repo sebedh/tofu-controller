@@ -306,16 +306,43 @@ Branch Planner automatically detects the Git provider from the GitRepository sou
 | GitLab | `https://gitlab.com/group/project` | GitLab | Full |
 | Self-hosted GitLab | `https://gitlab.mycompany.com/group/project` | GitLab | Full |
 | Bitbucket Cloud | `https://bitbucket.org/team/repo` | Bitbucket | Create only |
-| Bitbucket Server | Self-hosted (set via `WithDomain`) | Bitbucket Server | Full |
-| Gitea | Self-hosted (set via `WithDomain`) | Gitea | Full |
+| Bitbucket Server | `https://git.mycompany.com/team/repo` + annotation | Bitbucket Server | Full |
+| Gitea / Forgejo | `https://git.mycompany.com/org/repo` + annotation | Gitea | Full |
 | Azure DevOps | `https://dev.azure.com/org/project/_git/repo` | Azure | Experimental |
 
 The same `branch-planner-token` Secret is used for all providers. The API token format depends on your provider.
 
 **Note:** Bitbucket Cloud does not support editing existing comments through the API. Each plan update will create a new comment instead of updating the previous one.
 
-**Note:** Bitbucket Server and Gitea are self-hosted only and require the hostname to be
-derived from the GitRepository source URL (e.g. `https://gitea.mycompany.com/org/repo`).
+#### Overriding provider detection
+
+Gitea, Forgejo, and Bitbucket Server cannot be identified from a hostname, so
+auto-detection either fails or picks the wrong provider (a host starting with
+`git.` is assumed to be GitLab). Set the provider explicitly with the
+`infra.weave.works/git-provider` annotation on the GitRepository:
+
+```yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: my-infra
+  namespace: flux-system
+  annotations:
+    infra.weave.works/git-provider: gitea
+spec:
+  interval: 30s
+  url: https://git.mycompany.com/org/repo
+  ref:
+    branch: main
+```
+
+Valid values: `github`, `gitlab`, `bitbucket`, `bitbucketserver`, `gitea`
+(also used for Forgejo), `azure`. The API hostname is still taken from the
+source URL.
+
+**Limitation:** the annotation overrides which API is used, but URL parsing
+still requires a recognizable hostname — one containing `gitlab` or starting
+with `git.`. Other hostnames are rejected before the annotation applies.
 
 **Note:** Azure DevOps support is experimental. The underlying go-scm library has limited
 implementation of the comment APIs for Azure DevOps — listing PRs and changes works, but

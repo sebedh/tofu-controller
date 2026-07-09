@@ -356,7 +356,8 @@ func (i *Informer) getRepo(ctx context.Context, tf *infrav1.Terraform) (provider
 		if i.gitProvider != nil {
 			return
 		}
-		i.gitProvider, _, i.providerErr = provider.FromURL(obj.Spec.URL, i.providerOpts...)
+		providerType := provider.ProviderType(obj.Annotations[config.AnnotationGitProviderKey])
+		i.gitProvider, _, i.providerErr = provider.FromURL(obj.Spec.URL, providerType, i.providerOpts...)
 	})
 	if i.providerErr != nil {
 		return provider.Repository{}, fmt.Errorf("failed resolving git provider from URL: %w", i.providerErr)

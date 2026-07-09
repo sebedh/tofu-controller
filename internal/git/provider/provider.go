@@ -36,7 +36,8 @@ const (
 	ProviderGitea           = ProviderType("gitea")
 )
 
-type URLParserFn = func(repoURL string, options ...ProviderOption) (Provider, Repository, error)
+// providerType, when non-empty, overrides URL-based provider auto-detection.
+type URLParserFn = func(repoURL string, providerType ProviderType, options ...ProviderOption) (Provider, Repository, error)
 
 //go:generate go run github.com/maxbrunsfeld/counterfeiter/v6 . Provider
 
@@ -86,20 +87,24 @@ func New(provider ProviderType, options ...ProviderOption) (Provider, error) {
 	return p, nil
 }
 
-func FromURL(repoURL string, options ...ProviderOption) (Provider, Repository, error) {
+func FromURL(repoURL string, providerType ProviderType, options ...ProviderOption) (Provider, Repository, error) {
 	gitURL, err := giturl.NewGitURL(repoURL)
 	if err != nil {
 		return nil, Repository{}, fmt.Errorf("failed parsing repository url: %w", err)
 	}
 
-	targetProvider := ProviderType(gitURL.GetProvider())
+	targetProvider := providerType
+	if targetProvider == "" {
+		targetProvider = ProviderType(gitURL.GetProvider())
+	}
+
 	repo := Repository{
 		Org:  gitURL.GetOwnerName(),
 		Name: gitURL.GetRepoName(),
 	}
 
-	if targetProvider == ProviderAzure {
-		repo.Project = gitURL.(*azureparserv1.AzureURL).GetProjectName()
+	if azureURL, ok := gitURL.(*azureparserv1.AzureURL); ok && targetProvider == ProviderAzure {
+		repo.Project = azureURL.GetProjectName()
 	}
 
 	// Pass the hostname from the URL so self-hosted instances
